@@ -11,7 +11,7 @@
 
 <meta name="author" content="Tyler Barrett, Lev Kolinski, Marina Watowich, Amanda Lea, and Melanie Martin" />
 
-<meta name="date" content="2026-06-02" />
+<meta name="date" content="2026-11-30" />
 
 <title>Urbanicity Index for Anthropological Field Sites</title>
 
@@ -1501,7 +1501,7 @@ border-radius: 0px;
 Sites</h1>
 <h4 class="author">Tyler Barrett, Lev Kolinski, Marina Watowich, Amanda
 Lea, and Melanie Martin</h4>
-<h4 class="date">2026-06-02</h4>
+<h4 class="date">2026-11-30</h4>
 
 </div>
 
@@ -1857,6 +1857,192 @@ all_plots$summary_plots$travel_time_hospital_min
 # Access temporal plots
 all_plots$temporal_plots$pop_density
 all_plots$temporal_plots$nighttime_light</code></pre>
+<hr />
+</div>
+</div>
+<div id="compute-urbanicity-composite-index" class="section level1">
+<h1>Compute Urbanicity Composite Index</h1>
+<p>Once urbanicity metrics have been extracted with
+<code>compute_urbanicity_iterative()</code>, they can be combined into a
+single composite urbanicity score using
+<code>compute_urbanicity_composite_index()</code>. This function
+standardizes each of the six core features against the PEcAHN global
+reference distribution (1,400 globally stratified communities) and
+returns their row-wise mean as a composite index. The 6 core features
+are:</p>
+<ul>
+<li>travel_time_paved_road_min</li>
+<li>travel_time_hospital_min</li>
+<li>travel_time_school_min</li>
+<li>travel_time_urban_center_min</li>
+<li>nighttime_light</li>
+<li>pop_density</li>
+</ul>
+<p>Scores are anchored to a fixed global scale, so they are directly
+comparable across study sites, datasets, and future data collection
+waves regardless of local sample size or composition.</p>
+<div id="basic-usage" class="section level2">
+<h2>Basic Usage</h2>
+<pre class="r"><code>results_indexed &lt;- compute_urbanicity_composite_index(test_results_single)</code></pre>
+<p>This appends two columns to your data frame:</p>
+<ul>
+<li><code>urban_index</code> — the composite score. For the default
+z-score method, this is the mean number of standard deviations above or
+below the global reference mean across all six features. Higher values
+indicate greater urbanicity.</li>
+<li><code>n_features_used</code> — the number of non-missing features
+that contributed to each community’s score. Communities with fewer than
+6 non-missing features receive <code>NA</code> by default (see
+<code>min_features</code> below).</li>
+</ul>
+</div>
+<div id="standardization-methods" class="section level2">
+<h2>Standardization Methods</h2>
+<p>Two standardization methods are available via the <code>method</code>
+argument:</p>
+<pre class="r"><code># Z-score (default): scores are in SD units relative to the global reference mean
+results_zscore &lt;- compute_urbanicity_composite_index(test_results_single, method = &quot;zscore&quot;)
+
+# Min-max: scores are normalized to [0, 1] relative to the global reference range
+results_minmax &lt;- compute_urbanicity_composite_index(test_results_single, method = &quot;minmax&quot;)</code></pre>
+<p>The z-score method is recommended for most analyses. It preserves the
+magnitude of differences between communities and allows scores to fall
+below zero (i.e., below the global reference mean), which is expected
+for rural field sites. The min-max method can be useful when a bounded
+[0, 1] scale is needed for reporting, but note that communities more
+rural than any site in the reference dataset will be clamped to 0 by
+default (see <code>clamp</code>).</p>
+</div>
+<div id="multi-year-data" class="section level2">
+<h2>Multi-Year Data</h2>
+<p>For datasets with multiple years of nighttime light or population
+density, the function automatically uses the most recent available year
+for each variable:</p>
+<pre class="r"><code># nighttime_light_2025 and pop_density_2025 are selected automatically
+results_indexed &lt;- compute_urbanicity_composite_index(test_results_multiyear)</code></pre>
+<p>The year in your data does not need to match the year used to build
+the reference parameters. Reference parameters for multi-year variables
+are stored under a year-agnostic key (<code>&quot;nighttime_light&quot;</code>,
+<code>&quot;pop_density&quot;</code>), so a dataset with
+<code>nighttime_light_2024</code> columns will standardize correctly
+against a reference built from <code>nighttime_light_2025</code>.</p>
+</div>
+<div id="optional-arguments" class="section level2">
+<h2>Optional Arguments</h2>
+<pre class="r"><code>results_indexed &lt;- compute_urbanicity_composite_index(
+  test_results_single,
+  method            = &quot;zscore&quot;,
+  min_features      = 5,      # allow composite scores with as few as 5 features
+  keep_standardized = TRUE,   # append per-feature _z columns for inspection
+  verbose           = TRUE    # print per-feature diagnostics to console
+)</code></pre>
+<ul>
+<li><strong><code>min_features</code></strong> — communities with fewer
+non-missing features than this threshold receive <code>NA</code>. Lower
+this if your data have systematic missingness on one feature (e.g., no
+hospital within the search radius).</li>
+<li><strong><code>keep_standardized</code></strong> — appends
+per-feature standardized columns (suffixed <code>_z</code> for z-score,
+<code>_norm</code> for min-max) to the output, which is useful for
+diagnosing which features are driving composite scores.</li>
+<li><strong><code>clamp</code></strong> — (min-max only) if
+<code>TRUE</code> (default), values outside the global reference range
+are clamped to [0, 1] with a warning. Set to <code>FALSE</code> to allow
+out-of-range scores that preserve the relative position of extreme
+communities on the global scale.</li>
+</ul>
+</div>
+<div id="using-a-subset-of-features" class="section level2">
+<h2>Using a Subset of Features</h2>
+<p>The six core features are not independent: the travel-time measures
+in particular are correlated with one another (Pearson’s <em>r</em>
+above 0.7 for most pairs in the reference dataset), so an index built
+from all six gives travel time more weight than nighttime light or
+population density. By default, the function warns when any pair of
+features exceeds a correlation threshold
+(<code>cor_warning = TRUE</code>, <code>cor_threshold = 0.7</code>).</p>
+<p>You can compute the index from a subset of the core features with the
+<code>features</code> argument. Set <code>min_features</code> to the
+number of features you supply (its default is 6, so a smaller feature
+set would otherwise return <code>NA</code> for every community), and use
+<code>suffix</code> to name the output column:</p>
+<pre class="r"><code># 4 features: reduces overlap among the travel-time measures
+index_4 &lt;- compute_urbanicity_composite_index(
+  test_results_single,
+  features     = c(&quot;travel_time_urban_center_min&quot;, &quot;nighttime_light&quot;,
+                   &quot;pop_density&quot;, &quot;travel_time_paved_road_min&quot;),
+  min_features = 4,
+  suffix       = &quot;urban_index_4feat&quot;
+)
+
+# 3 features: nighttime light, population density, and time to an urban center
+index_3 &lt;- compute_urbanicity_composite_index(
+  test_results_single,
+  features     = c(&quot;travel_time_urban_center_min&quot;, &quot;nighttime_light&quot;, &quot;pop_density&quot;),
+  min_features = 3,
+  suffix       = &quot;urban_index_3feat&quot;
+)</code></pre>
+<p>Every feature is still standardized against the same global
+reference, so scores from different feature sets are on the same scale
+(SD units for the z-score method), but they are not interchangeable. In
+the 1,400-community reference dataset, the 6-, 4- and 3-feature indices
+rank communities very similarly (Spearman’s rank correlation above 0.90
+for every pair), but individual communities can move many ranks
+depending on the feature set, and the two ends of the settlement
+gradient (urban centres and very low-density rural areas) are the least
+sensitive to the choice. There is no ground truth for which feature set
+is “most correct,” so we recommend choosing the feature set before
+analysis, reporting it, and, where the choice could matter, showing
+results for more than one.</p>
+</div>
+<div id="inspecting-the-reference-parameters" class="section level2">
+<h2>Inspecting the Reference Parameters</h2>
+<p>To see which reference parameters and source year columns are being
+used by the currently installed version of the package, call:</p>
+<pre class="r"><code>urbanicity_ref_params()</code></pre>
+<p>This prints a formatted table of per-feature means and SDs (z-score)
+or mins and ranges (min-max), along with the number of reference
+communities and the date the parameters were generated. This is useful
+for methods documentation and for verifying that the package was built
+against the expected version of the reference dataset.</p>
+</div>
+<div id="how-the-reference-parameters-were-built" class="section level2">
+<h2>How the Reference Parameters Were Built</h2>
+<p>The reference parameters are pre-computed from the 1,400-community
+PEcAHN reference dataset
+(<code>reference_data/urbanicity_reference_dataset.rds</code>) and
+stored in the package, so you never need to supply a reference dataset.
+Two details are worth knowing for methods reporting:</p>
+<ul>
+<li><strong>Most recent year.</strong> For nighttime light and
+population density, the parameters use the most recent year available in
+the reference (2025), but they are stored under year-agnostic keys, so
+your data can come from a different year.</li>
+<li><strong>One imputed nighttime light value.</strong> One reference
+community (at 31.7714683606234, 46.0487802320534) has an implausibly
+high VIIRS nighttime light value (about 4,029 in 2025, compared with a
+maximum of a few hundred elsewhere), which would dominate the reference
+standard deviation for nighttime light. Before the parameters are
+computed, its nighttime light values in every year are replaced with the
+mean of the other communities in the same Degree of Urbanisation class
+(class 22, semi-dense urban cluster). This changes the 2025 reference
+nighttime light mean from about 9.6 to 6.7 and the SD from about 109 to
+17. The imputation is applied in memory when the parameters are
+generated; the stored reference dataset is unchanged. The script that
+generates the parameters is
+<code>reference_data/compute_reference_parameters.R</code>.</li>
+</ul>
+</div>
+<div id="a-note-on-boundary-distance-estimates" class="section level2">
+<h2>A Note on Boundary-Distance Estimates</h2>
+<p>Travel time features flagged as boundary-distance estimates
+(<code>travel_time_*_is_boundary_est == TRUE</code>) indicate that no
+feature was found within the maximum search area; the reported value is
+a lower bound, not a measured travel time (see <strong>Output
+Interpretation</strong> above). These communities will still receive a
+composite score, but their travel-time components reflect a censored
+observation. Consider whether to include them in downstream analyses or
+model them as right-censored.</p>
 <hr />
 </div>
 </div>

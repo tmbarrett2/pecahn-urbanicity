@@ -412,6 +412,33 @@ results_indexed <- compute_urbanicity_composite_index(
 -   **`keep_standardized`** — appends per-feature standardized columns (suffixed `_z` for z-score, `_norm` for min-max) to the output, which is useful for diagnosing which features are driving composite scores.
 -   **`clamp`** — (min-max only) if `TRUE` (default), values outside the global reference range are clamped to [0, 1] with a warning. Set to `FALSE` to allow out-of-range scores that preserve the relative position of extreme communities on the global scale.
 
+## Using a Subset of Features
+
+The six core features are not independent: the travel-time measures in particular are correlated with one another (Pearson's *r* above 0.7 for most pairs in the reference dataset), so an index built from all six gives travel time more weight than nighttime light or population density. By default, the function warns when any pair of features exceeds a correlation threshold (`cor_warning = TRUE`, `cor_threshold = 0.7`).
+
+You can compute the index from a subset of the core features with the `features` argument. Set `min_features` to the number of features you supply (its default is 6, so a smaller feature set would otherwise return `NA` for every community), and use `suffix` to name the output column:
+
+``` r
+# 4 features: reduces overlap among the travel-time measures
+index_4 <- compute_urbanicity_composite_index(
+  test_results_single,
+  features     = c("travel_time_urban_center_min", "nighttime_light",
+                   "pop_density", "travel_time_paved_road_min"),
+  min_features = 4,
+  suffix       = "urban_index_4feat"
+)
+
+# 3 features: nighttime light, population density, and time to an urban center
+index_3 <- compute_urbanicity_composite_index(
+  test_results_single,
+  features     = c("travel_time_urban_center_min", "nighttime_light", "pop_density"),
+  min_features = 3,
+  suffix       = "urban_index_3feat"
+)
+```
+
+Every feature is still standardized against the same global reference, so scores from different feature sets are on the same scale (SD units for the z-score method), but they are not interchangeable. In the 1,400-community reference dataset, the 6-, 4- and 3-feature indices rank communities very similarly (Spearman's rank correlation above 0.90 for every pair), but individual communities can move many ranks depending on the feature set, and the two ends of the settlement gradient (urban centres and very low-density rural areas) are the least sensitive to the choice. There is no ground truth for which feature set is "most correct," so we recommend choosing the feature set before analysis, reporting it, and, where the choice could matter, showing results for more than one.
+
 ## Inspecting the Reference Parameters
 
 To see which reference parameters and source year columns are being used by the currently installed version of the package, call:
@@ -421,6 +448,13 @@ urbanicity_ref_params()
 ```
 
 This prints a formatted table of per-feature means and SDs (z-score) or mins and ranges (min-max), along with the number of reference communities and the date the parameters were generated. This is useful for methods documentation and for verifying that the package was built against the expected version of the reference dataset.
+
+## How the Reference Parameters Were Built
+
+The reference parameters are pre-computed from the 1,400-community PEcAHN reference dataset (`reference_data/urbanicity_reference_dataset.rds`) and stored in the package, so you never need to supply a reference dataset. Two details are worth knowing for methods reporting:
+
+-   **Most recent year.** For nighttime light and population density, the parameters use the most recent year available in the reference (2025), but they are stored under year-agnostic keys, so your data can come from a different year.
+-   **One imputed nighttime light value.** One reference community (at 31.7714683606234, 46.0487802320534) has an implausibly high VIIRS nighttime light value (about 4,029 in 2025, compared with a maximum of a few hundred elsewhere), which would dominate the reference standard deviation for nighttime light. Before the parameters are computed, its nighttime light values in every year are replaced with the mean of the other communities in the same Degree of Urbanisation class (class 22, semi-dense urban cluster). This changes the 2025 reference nighttime light mean from about 9.6 to 6.7 and the SD from about 109 to 17. The imputation is applied in memory when the parameters are generated; the stored reference dataset is unchanged. The script that generates the parameters is `reference_data/compute_reference_parameters.R`.
 
 ## A Note on Boundary-Distance Estimates
 
