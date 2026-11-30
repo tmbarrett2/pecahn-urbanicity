@@ -46,7 +46,7 @@ Python file — so the prefixes jump from `02_` to `04_`; its artifacts live in
 | `04_compute_urbanicity_reference.Rmd` | 4th | Runs `pecahnurbanicity::compute_urbanicity_iterative()` (all metrics) over the 1,400 points in per-class batches, querying the local Overpass instance + Google Earth Engine, saving intermediate `.rds` results. |
 | `05_assemble_reference_dataset.R` | 5th | Binds the per-class `.rds` batches, joins each point's design weight and SMOD class, and writes the assembled per-point reference dataset (`urbanicity_reference_dataset.rds`). |
 | `06_compute_study_sites.R` | 6th | Computes the urbanicity metrics for the PEcAHN study sites against the SAME self-hosted Overpass mirror |
-| `compute_reference_parameters.R` | - |Generates the internal standardization parameters used by `pecahnurbanicity::compute_urbanicity_composite_index()` to anchor urbanicity scores to the PEcAHN global reference distribution. |
+| `compute_reference_parameters.R` | - |Generates the internal standardization parameters (saved as `sysdata.rda`) used by `pecahnurbanicity::compute_urbanicity_composite_index()` to anchor urbanicity scores to the PEcAHN global reference distribution. |
 | `ref_pts.csv` | — | The actual drawn sample (`Classified, GrndTruth, pop, w, lon, lat`). Shipped directly so the dataset does not depend on re-running the stochastic ArcGIS draw. See [`ref_pts_data_dictionary.md`](ref_pts_data_dictionary.md). |
 | `ref_pts_data_dictionary.md` | — | Column-by-column description of `ref_pts.csv`, the SMOD class code→label mapping, and the zero-weight-point convention. |
 | `environment.md` / `sessionInfo.txt` | — | Pinned software environment (R, ArcGIS, Docker/osmium) and the full R `sessionInfo()`. |
