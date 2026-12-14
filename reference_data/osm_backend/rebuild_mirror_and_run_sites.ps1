@@ -13,7 +13,7 @@
 # 1 km layers now also cover the study sites.
 #
 # Launch from an ordinary PowerShell window (NOT inside an IDE that may close):
-#   powershell -ExecutionPolicy Bypass -File "C:\Users\tmbar\OneDrive\Documents\GitHub\pecahn-urbanicity\reference_data\osm_backend\rebuild_mirror_and_run_sites.ps1"
+#   powershell -ExecutionPolicy Bypass -File "C:\Users\tmbar\GitHub\pecahn-urbanicity\reference_data\osm_backend\rebuild_mirror_and_run_sites.ps1"
 #
 # Resume after a failure by skipping finished steps, e.g.:
 #   ... -File rebuild_mirror_and_run_sites.ps1 -StartAt init     (steps: preflight, buffers, extract, init, sites)
@@ -30,7 +30,7 @@ param(
 # Native failures are caught via exit codes in Check(); cmdlets that matter use -ErrorAction Stop.
 $ErrorActionPreference = "Continue"
 
-$REPO    = "C:\Users\tmbar\OneDrive\Documents\GitHub\pecahn-urbanicity"
+$REPO    = "C:\Users\tmbar\GitHub\pecahn-urbanicity"
 $OSM     = "C:\osm"
 $DATA    = "C:\osm\data"
 $DBDIR   = "C:\osm\overpass_db"
@@ -189,5 +189,5 @@ if (Run-Step "sites") {
 }
 
 Say "ALL DONE." "Green"
-Say "Results: C:\Users\tmbar\OneDrive - Duke University\Active Projects\pecahn\study_sites_results\study_sites_urbanicity.csv" "Green"
+Say "Results: C:\Users\tmbar\Dropbox\Duke\Active Projects\pecahn\study_sites_results\study_sites_urbanicity.csv" "Green"
 Stop-Transcript | Out-Null

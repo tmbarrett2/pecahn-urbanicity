@@ -30,8 +30,8 @@ library(readr)
 #	  Rscript 02_generate_local_buffers.R out.geojson in1.csv in2.csv ...
 #	Keep OUTPUT in C:/osm/data so the Docker container sees it at /data.
 	INPUT_CSVS     <- c(
-		"C:/Users/tmbar/OneDrive/Documents/GitHub/pecahn-urbanicity/reference_data/ref_pts.csv",
-		"C:/Users/tmbar/OneDrive - Duke University/Active Projects/pecahn/manuscript_data/PEcAHN_2026_CommunityInfo_All_9July2026.txt"
+		"C:/Users/tmbar/GitHub/pecahn-urbanicity/reference_data/ref_pts.csv",
+		"C:/Users/tmbar/Dropbox/Duke/Active Projects/pecahn/manuscript/manuscript_data/PEcAHN_2026_CommunityInfo_All_9July2026.txt"
 	)
 	OUTPUT_GEOJSON <- "C:/osm/data/local_buffers.geojson"
 

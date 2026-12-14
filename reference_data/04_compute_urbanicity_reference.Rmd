@@ -13,7 +13,7 @@ Sys.setenv(RETICULATE_PYTHON = "C:/Users/tmbar/AppData/Local/r-miniconda/envs/rg
 osmdata::set_overpass_url("http://localhost:12345/api/interpreter")
 
 # where your reference coordinate set is stored
-reference_coordinate_set_fp <- "C:/Users/tmbar/OneDrive - Duke University/Active Projects/pecahn/ref_pts.csv"
+reference_coordinate_set_fp <- "C:/Users/tmbar/GitHub/pecahn-urbanicity/reference_data/ref_pts.csv"
 
 # your Google Earth Engine project name
 ee_project_name <- "ee-tmbarrett2"
@@ -21,8 +21,9 @@ ee_project_name <- "ee-tmbarrett2"
 # year/years to calculate population density and nighttime light intensity
 year_or_years <- c(2015:2025)
 
-# file path where your urbanicity batch results should be saved
-output_fp <- "C:/Users/tmbar/OneDrive - Duke University/Active Projects/pecahn/ref_pts_results"
+# filename prefix for the urbanicity batch results: a folder path plus the start of
+# each file name (no trailing slash), so files land as reference_run/ref_pts_resultssubsetN_batch_NNN.rds
+output_fp <- "C:/Users/tmbar/Dropbox/Duke/Active Projects/pecahn/reference_run/ref_pts_results"
 
 # uncomment and run if needed to authenticate your Google Earth Engine API
 #ee_Authenticate(auth_mode = "localhost")

@@ -25,8 +25,8 @@
 ##  CONFIGURATION ##
 ####################
 
-	SITES_FILE   <- "C:/Users/tmbar/OneDrive - Duke University/Active Projects/pecahn/manuscript_data/PEcAHN_2026_CommunityInfo_All_9July2026.txt"
-	OUT_DIR      <- "C:/Users/tmbar/OneDrive - Duke University/Active Projects/pecahn/study_sites_results"
+	SITES_FILE   <- "C:/Users/tmbar/Dropbox/Duke/Active Projects/pecahn/manuscript/manuscript_data/PEcAHN_2026_CommunityInfo_All_9July2026.txt"
+	OUT_DIR      <- "C:/Users/tmbar/Dropbox/Duke/Active Projects/pecahn/study_sites_results"
 	OVERPASS_URL <- "http://localhost:12345/api/interpreter"
 	EE_PROJECT   <- "ee-tmbarrett2"
 	YEARS        <- 2015:2025

@@ -24,7 +24,7 @@ library(dplyr)
 #	Directory holding the per-class batch results from
 #	04_compute_urbanicity_reference.Rmd, and the glob that matches them
 #	(save_prefix = "<output_fp>subsetN", file = "<prefix>_batch_NNN.rds").
-	RESULTS_DIR  <- "C:/Users/tmbar/OneDrive - Duke University/Active Projects/pecahn"
+	RESULTS_DIR  <- "C:/Users/tmbar/Dropbox/Duke/Active Projects/pecahn/reference_run"
 	RESULTS_GLOB <- "ref_pts_resultssubset[0-9]*_batch_[0-9]*\\.rds$"
 
 #	Canonical reference point table (carries the design weights w). Use the copy
